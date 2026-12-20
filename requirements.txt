@@ -1,4 +1,6 @@
 kokoro==0.9.4
+# Kokoro/spaCy still use TorchScript, removed in PyTorch 2.16.
+torch==2.15.0
 numpy
 soundfile
 requests
