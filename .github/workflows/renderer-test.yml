@@ -1,0 +1,33 @@
+name: Renderer software tests
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+      - '.github/workflows/renderer-test.yml'
+permissions:
+  contents: read
+concurrency:
+  group: renderer-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and speech dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng libsndfile1
+          python -m pip install -r requirements.txt
+      - name: Compile Python and smoke-test compositor
+        run: |
+          python -m py_compile render_core.py render_job.py smoke_test.py speech_test.py
+          python smoke_test.py
+      - name: Test Kokoro narration and portrait video
+        run: python speech_test.py
